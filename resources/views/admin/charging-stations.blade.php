@@ -4,6 +4,17 @@
 
 @section('content')
     <div style="display: grid; gap: 32px;">
+        
+        {{-- Success Message Notification --}}
+        @if(session('success'))
+            <div style="background: #22c55e; color: white; padding: 12px 24px; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(34,197,94,0.3); display: flex; justify-content: space-between; align-items: center;">
+                <span>{{ session('success') }}</span>
+                <button onclick="this.parentElement.style.display='none'" style="background: transparent; border: none; color: white; cursor: pointer;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+        @endif
+
         <div class="section-heading">
             <div>
                 <span class="eyebrow">Infrastructure</span>
@@ -11,7 +22,7 @@
                 <p class="lead">Manage charging station locations, rates, and availability.</p>
             </div>
             <div style="display: flex; gap: 12px;">
-                <button class="btn btn-primary">+ Add Station</button>
+                <a href="{{ route('admin.charging-stations.create') }}" class="btn btn-primary" style="text-decoration: none;">+ Add Station</a>
             </div>
         </div>
 
@@ -22,7 +33,7 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Total Stations</span>
-                    <strong>12</strong>
+                    <strong>{{ $totalStations }}</strong>
                 </div>
             </article>
 
@@ -32,7 +43,7 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Active Now</span>
-                    <strong>10</strong>
+                    <strong>{{ $activeStations }}</strong>
                 </div>
             </article>
 
@@ -42,7 +53,7 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Avg. Rate</span>
-                    <strong>₱15/kWh</strong>
+                    <strong>₱{{ number_format($avgRate, 2) }}/kWh</strong>
                 </div>
             </article>
         </div>
@@ -64,38 +75,41 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @php
-                            $stations = [
-                                ['name' => 'Abreeza Hub', 'location' => 'Bajada, Davao City', 'type' => 'Level 3 Fast', 'rate' => 18, 'status' => 'online'],
-                                ['name' => 'SM Lanang Premier', 'location' => 'Lanang, Davao City', 'type' => 'Level 3 Fast', 'rate' => 20, 'status' => 'online'],
-                                ['name' => 'Ecoland Terminal', 'location' => 'Ecoland, Davao City', 'type' => 'Level 2', 'rate' => 12, 'status' => 'online'],
-                                ['name' => 'Matina Town Square', 'location' => 'Matina, Davao City', 'type' => 'Level 2', 'rate' => 12, 'status' => 'offline'],
-                                ['name' => 'Toril Central', 'location' => 'Toril, Davao City', 'type' => 'Level 2', 'rate' => 10, 'status' => 'online'],
-                            ];
-                        @endphp
-                        @foreach ($stations as $station)
+                        @forelse ($stations as $station)
                             <tr style="border-bottom: 1px solid var(--bg-soft);">
                                 <td style="padding: 16px;">
-                                    <strong>{{ $station['name'] }}</strong>
+                                    <strong>{{ $station->name }}</strong>
                                 </td>
-                                <td style="padding: 16px; font-size: 0.88rem;">{{ $station['location'] }}</td>
+                                <!-- Displaying both Zone and Location for maximum clarity -->
                                 <td style="padding: 16px; font-size: 0.88rem;">
-                                    <span class="badge">{{ $station['type'] }}</span>
+                                    {{ $station->location }}
+                                    <span style="display: block; font-size: 0.76rem; color: var(--muted);">{{ $station->zone }}</span>
+                                </td>
+                                <td style="padding: 16px; font-size: 0.88rem;">
+                                    <!-- Updated to use connector_type -->
+                                    <span class="badge">{{ $station->connector_type }}</span>
                                 </td>
                                 <td style="padding: 16px;">
-                                    <strong>₱{{ $station['rate'] }}</strong>
+                                    <!-- Updated to use price_per_kwh -->
+                                    <strong>₱{{ number_format($station->price_per_kwh, 2) }}</strong>
                                 </td>
                                 <td style="padding: 16px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span style="width: 8px; height: 8px; background: {{ $station['status'] === 'online' ? '#22c55e' : '#ef4444' }}; border-radius: 999px;"></span>
-                                        <span style="font-size: 0.88rem; font-weight: 600; text-transform: capitalize;">{{ $station['status'] }}</span>
+                                        <span style="width: 8px; height: 8px; background: {{ $station->status === 'online' ? '#22c55e' : '#ef4444' }}; border-radius: 999px;"></span>
+                                        <span style="font-size: 0.88rem; font-weight: 600; text-transform: capitalize;">{{ $station->status }}</span>
                                     </div>
                                 </td>
                                 <td style="padding: 16px;">
-                                    <button class="btn btn-secondary btn-primary--compact">Edit Rate</button>
+                                    <a href="{{ route('admin.charging-stations.edit', $station->id) }}" class="btn btn-secondary btn-primary--compact" style="text-decoration: none;">Edit Rate</a>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" style="padding: 32px; text-align: center; color: var(--muted);">
+                                    No charging stations found. Add your first station to the network.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

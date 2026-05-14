@@ -22,8 +22,9 @@
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     const map = L.map('live-fleet-map', {
-                        center: [7.0731, 125.6111],
-                        zoom: 13,
+                        // Centered on Tagum City
+                        center: [7.4478, 125.8080],
+                        zoom: 14, // Slightly zoomed in for better city view
                         zoomControl: false
                     });
 
@@ -51,21 +52,21 @@
                             iconAnchor: [22, 22]
                         });
 
-                        // Randomized positions around Davao center for demo
-                        const lat = 7.0731 + (Math.random() - 0.5) * 0.05;
-                        const lng = 125.6111 + (Math.random() - 0.5) * 0.05;
+                        // Randomized positions around Tagum City center for demo
+                        const lat = 7.4478 + (Math.random() - 0.5) * 0.04;
+                        const lng = 125.8080 + (Math.random() - 0.5) * 0.04;
 
                         L.marker([lat, lng], {icon: customIcon})
                             .addTo(map)
                             .bindPopup(`<strong>${vehicle.name}</strong><br>Status: ${vehicle.status}<br>Battery: ${vehicle.battery_soc}%`);
                     });
 
-                    // Add Charging Stations
+                    // Add Charging Stations updated to Tagum City locations
                     const stations = [
-                        { name: 'Abreeza Hub', lat: 7.0945, lng: 125.6122, rate: 18 },
-                        { name: 'SM Lanang Premier', lat: 7.1022, lng: 125.6234, rate: 20 },
-                        { name: 'Ecoland Terminal', lat: 7.0512, lng: 125.5945, rate: 12 },
-                        { name: 'Matina Town Square', lat: 7.0622, lng: 125.5999, rate: 12 }
+                        { name: 'Robinsons Place Tagum', lat: 7.4385, lng: 125.8021, rate: 18 },
+                        { name: 'Gaisano Mall of Tagum', lat: 7.4449, lng: 125.8038, rate: 20 },
+                        { name: 'Tagum City Hall', lat: 7.4468, lng: 125.8115, rate: 12 },
+                        { name: 'Energy Park', lat: 7.4523, lng: 125.8182, rate: 12 }
                     ];
 
                     stations.forEach(station => {
@@ -82,7 +83,7 @@
 
                         L.marker([station.lat, station.lng], {icon: stationIcon})
                             .addTo(map)
-                            .bindPopup(`<strong>${station.name} Charging Station</strong><br>Rate: ₱${station.rate}/kWh`);
+                            .bindPopup(`<strong>${station.name} Charging Hub</strong><br>Rate: ₱${station.rate}/kWh`);
                     });
 
                     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -90,8 +91,8 @@
             </script>
 
             <div style="position: absolute; bottom: 24px; right: 24px; display: grid; gap: 8px;">
-                <button style="width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-md); display: grid; place-items: center; cursor: pointer;">+</button>
-                <button style="width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-md); display: grid; place-items: center; cursor: pointer;">-</button>
+                <button style="width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-md); display: grid; place-items: center; cursor: pointer;" onclick="document.querySelector('.leaflet-control-zoom-in').click()">+</button>
+                <button style="width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-md); display: grid; place-items: center; cursor: pointer;" onclick="document.querySelector('.leaflet-control-zoom-out').click()">-</button>
             </div>
         </div>
 

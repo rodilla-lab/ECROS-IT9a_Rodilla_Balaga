@@ -11,20 +11,26 @@
                 <p class="lead">Monitor and schedule service for vehicles requiring attention.</p>
             </div>
             <div style="display: flex; gap: 12px;">
-                <button class="btn btn-secondary">Download Log</button>
-                <button class="btn btn-primary">Schedule Service</button>
+                <!-- 1. Download Log Button Updated -->
+                <a href="{{ route('admin.maintenance.download-log') }}" class="btn btn-secondary" style="text-decoration: none;">Download Log</a>
+                
+                <!-- 2. Schedule Service Button Updated -->
+                <a href="{{ route('admin.maintenance.schedule') }}" class="btn btn-primary" style="text-decoration: none;">Schedule Service</a>
             </div>
         </div>
 
-        <div class="metric-grid">
+       <div class="metric-grid">
             <article class="metric-card">
                 <div class="metric-card__icon" style="background: #fef2f2; color: #ef4444;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
                 </div>
                 <div class="metric-card__body">
                     <span>Critical Alerts</span>
-                    <strong>3</strong>
-                    <div class="metric-card__trend trend--down">Action Needed</div>
+                    <!-- Replaced hardcoded '3' with dynamic count -->
+                    <strong>{{ $criticalAlertsCount }}</strong>
+                    <div class="metric-card__trend {{ $criticalAlertsCount > 0 ? 'trend--down' : '' }}">
+                        {{ $criticalAlertsCount > 0 ? 'Action Needed' : 'All Clear' }}
+                    </div>
                 </div>
             </article>
 
@@ -34,7 +40,8 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Expiring Soon</span>
-                    <strong>5</strong>
+                    <!-- Replaced hardcoded '5' with dynamic count -->
+                    <strong>{{ $expiringSoonCount }}</strong>
                     <div class="metric-card__trend">Next 7 days</div>
                 </div>
             </article>
@@ -45,12 +52,13 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Completed</span>
-                    <strong>12</strong>
+                    <!-- Replaced hardcoded '12' with dynamic count -->
+                    <strong>{{ $completedThisMonthCount }}</strong>
                     <div class="metric-card__trend trend--up">This month</div>
                 </div>
             </article>
         </div>
-
+        
         <div class="panel">
             <div style="padding: 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
                 <h3 style="font-size: 1.1rem;">Vehicles Requiring Service</h3>
@@ -102,7 +110,8 @@
                                     </span>
                                 </td>
                                 <td style="padding: 16px;">
-                                    <button class="btn btn-secondary btn-primary--compact">Manage</button>
+                                    <!-- 3. Manage Button Updated -->
+                                    <a href="{{ route('admin.maintenance.manage', $vehicle->id) }}" class="btn btn-secondary btn-primary--compact" style="text-decoration: none;">Manage</a>
                                 </td>
                             </tr>
                         @endforeach
