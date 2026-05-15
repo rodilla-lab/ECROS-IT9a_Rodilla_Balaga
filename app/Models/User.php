@@ -22,6 +22,7 @@ class User extends Authenticatable implements CanResetPasswordContract
     protected $fillable = [
         'name',
         'email',
+        'avatar',
         'password',
         'role',
         'phone',

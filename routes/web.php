@@ -33,6 +33,8 @@ Route::get('/', function () {
 Route::get('/fleet', [FleetController::class, 'index'])->name('fleet.index');
 Route::get('/fleet/{vehicle}', [FleetController::class, 'show'])->name('fleet.show');
 Route::post('/bookings/calculate-quote', [BookingController::class, 'calculateQuote'])->name('bookings.quote');
+Route::post('/bookings/calculate-quote', [BookingController::class, 'calculateQuote'])->name('bookings.quote');
+Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 // ==========================================
 // GUEST ROUTES (Authentication)
 // ==========================================

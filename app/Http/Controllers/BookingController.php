@@ -174,4 +174,38 @@ class BookingController extends Controller
             return $fallback;
         }
     }
+
+    public function calculateQuote(Request $request): \Illuminate\Http\JsonResponse
+{
+    $vehicle = Vehicle::findOrFail($request->vehicle_id);
+    $distance = (int) $request->estimated_distance_km;
+    
+    // Time Calculation
+    $start = Carbon::parse($request->start_at);
+    $end = Carbon::parse($request->end_at);
+    $days = max(1, $start->diffInDays($end));
+
+    // Pricing Logic (Matching your store method)
+    $base_cost = $days * ($vehicle->daily_rate ?? 2500);
+    $distance_cost = $distance * 5.50;
+    $energy_cost = ($distance / 6) * 12.00;
+    $battery_wear = $distance * 1.25;
+    $total_cost = $base_cost + $distance_cost + $energy_cost + $battery_wear;
+
+    // Battery Logic
+    $usage = $distance / 3.5;
+    $projected_soc = round(max(0, ($vehicle->battery_soc ?? 100) - $usage));
+    
+    // Intelligence States
+    $requires_intervention = $distance > ($vehicle->estimated_range_km ?? 0);
+    $needs_charging = $projected_soc < 30 && !$requires_intervention;
+
+    return response()->json([
+        'total_price' => number_format($total_cost, 2),
+        'projected_return_soc' => $projected_soc,
+        'requires_intervention' => $requires_intervention,
+        'needs_charging' => $needs_charging,
+        'safe_range' => max(0, ($vehicle->estimated_range_km ?? 0) - 25)
+    ]);
+}
 }

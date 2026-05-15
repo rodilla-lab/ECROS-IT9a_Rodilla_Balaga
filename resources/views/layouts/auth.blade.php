@@ -9,6 +9,25 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/ecros.css') }}">
+        
+        <style>
+            /* Make the video act as a perfect, seamless background */
+            .auth-visual-video {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* Ensures the video fills the box without stretching */
+                z-index: 0;
+                pointer-events: none; /* Prevents users from accidentally pausing it */
+            }
+            
+            /* Ensure the glowing overlays sit on top of the video */
+            .page-glow {
+                z-index: 1;
+            }
+        </style>
     </head>
     <body>
         <div class="page-glow page-glow--one"></div>
@@ -47,8 +66,11 @@
                 </div>
             </section>
 
-            <section class="auth-split-visual-side">
-                <img src="{{ asset('images/login-car.png') }}" alt="ECROS Mobility" class="auth-visual-asset">
+            <section class="auth-split-visual-side" style="position: relative; overflow: hidden;">
+                <video autoplay loop muted playsinline class="auth-visual-video">
+                    <source src="{{ asset('videos/login-car.mp4') }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
                 
                 <div class="page-glow page-glow--one"></div>
                 <div class="page-glow page-glow--two"></div>

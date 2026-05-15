@@ -265,34 +265,51 @@
             </div>
         </div>
     </section>
+
 @endsection
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('.form-grid');
-    const vehicleSelect = document.querySelector('select[name="vehicle_id"]');
-    const distanceInput = document.querySelector('input[name="estimated_distance_km"]');
-    
-    const updateSidebar = async () => {
-        const formData = new FormData(form);
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.form-grid');
+        const triggers = ['select[name="vehicle_id"]', 'input[name="estimated_distance_km"]', 'input[name="start_at"]', 'input[name="end_at"]'];
         
-        try {
-            const response = await fetch("{{ route('bookings.quote') }}", {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                body: formData
-            });
-            const data = await response.json();
+        const updateSidebar = async () => {
+            const formData = new FormData(form);
+            
+            try {
+                const response = await fetch("{{ route('bookings.quote') }}", {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: formData
+                });
+                const data = await response.json();
 
-            // Update UI Elements
-            document.querySelector('.stat-card-modern strong').innerText = `PHP ${data.total_price}`;
-            document.querySelector('.battery-meter-fill').style.width = `${data.projected_return_soc}%`;
-            // Add more selectors here to update range, battery alerts, etc.
-        } catch (error) {
-            console.error("Pricing update failed", error);
-        }
-    };
+                // 1. Update Price
+                const priceEl = document.querySelector('strong[style*="var(--text)"]');
+                if(priceEl) priceEl.innerText = `PHP ${data.total_price}`;
 
-    vehicleSelect.addEventListener('change', updateSidebar);
-    distanceInput.addEventListener('input', updateSidebar);
-});
-</script>
+                // 2. Update Battery Meter
+                const meter = document.querySelector('.battery-meter-fill');
+                const socText = document.querySelectorAll('.stat-card-modern strong')[0]; // Projected Return %
+                
+                if(meter) meter.style.width = `${data.projected_return_soc}%`;
+                if(socText) socText.innerText = `${data.projected_return_soc}%`;
+
+                // 3. Update Trip Intelligence Card (Optional: Add logic to change text based on data.requires_intervention)
+                
+            } catch (error) {
+                console.error("Pricing update failed", error);
+            }
+        };
+
+        // Attach the listener to all inputs that affect the price/battery
+        triggers.forEach(selector => {
+            const el = document.querySelector(selector);
+            if(el) {
+                el.addEventListener('change', updateSidebar);
+                if(el.tagName === 'INPUT' && el.type === 'number') {
+                    el.addEventListener('input', updateSidebar); // fires instantly while typing
+                }
+            }
+        });
+    });
+    </script>
