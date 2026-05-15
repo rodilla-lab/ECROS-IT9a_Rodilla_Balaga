@@ -11,12 +11,11 @@
                 <p style="color: var(--muted);">Track your fleet's financial performance and growth.</p>
             </div>
             <div style="display: flex; gap: 12px;">
-                <button class="btn btn-secondary">Download CSV</button>
-                <button class="btn btn-primary">Print PDF</button>
+                <a href="{{ route('admin.earnings.csv') }}" class="btn btn-secondary" style="text-decoration: none;">Download CSV</a>
             </div>
         </header>
 
-        <div class="metric-grid">
+       <div class="metric-grid">
             <article class="metric-card">
                 <div class="metric-card__icon" style="background: #eff6ff; color: #3b82f6;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -24,7 +23,7 @@
                 <div class="metric-card__body">
                     <span>Total Revenue</span>
                     <strong>PHP {{ number_format($totalEarnings, 2) }}</strong>
-                    <div style="color: var(--success); font-size: 0.82rem; font-weight: 700;">+{{ $monthlyGrowth }}% from last month</div>
+                    <div style="color: var(--success); font-size: 0.82rem; font-weight: 700;">Live Calculation</div>
                 </div>
             </article>
 
@@ -33,9 +32,9 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
                 <div class="metric-card__body">
-                    <span>Active Subscriptions</span>
-                    <strong>128 Users</strong>
-                    <div style="color: var(--success); font-size: 0.82rem; font-weight: 700;">+4.2% growth</div>
+                    <span>Active Customers</span>
+                    <strong>{{ number_format($activeUsers) }} Users</strong>
+                    <div style="color: var(--muted); font-size: 0.82rem;">Registered on platform</div>
                 </div>
             </article>
 
@@ -45,12 +44,12 @@
                 </div>
                 <div class="metric-card__body">
                     <span>Avg. Trip Value</span>
-                    <strong>PHP 1,240.00</strong>
-                    <div style="color: var(--muted); font-size: 0.82rem;">Across {{ $recentTransactions->count() }} bookings</div>
+                    <strong>PHP {{ number_format($avgTripValue, 2) }}</strong>
+                    <div style="color: var(--muted); font-size: 0.82rem;">Across {{ number_format($completedBookingsCount) }} total bookings</div>
                 </div>
             </article>
         </div>
-
+        
         <div class="panel">
             <h2 style="font-size: 1.25rem; margin-bottom: 24px;">Recent Completed Transactions</h2>
             <div style="overflow-x: auto;">
@@ -71,12 +70,12 @@
                                     <code style="background: var(--bg-soft); padding: 4px 8px; border-radius: 6px;">#{{ substr($tx->id, 0, 8) }}</code>
                                 </td>
                                 <td style="padding: 16px;">
-                                    <div style="font-weight: 600;">{{ $tx->user->name }}</div>
-                                    <div style="font-size: 0.76rem; color: var(--muted);">{{ $tx->user->email }}</div>
+                                    <div style="font-weight: 600;">{{ $tx->user->name ?? 'Deleted User' }}</div>
+                                    <div style="font-size: 0.76rem; color: var(--muted);">{{ $tx->user->email ?? '' }}</div>
                                 </td>
-                                <td style="padding: 16px;">{{ $tx->vehicle->name }}</td>
-                                <td style="padding: 16px;">{{ $tx->start_at->format('M d, Y') }}</td>
-                                <td style="padding: 16px; text-align: right; font-weight: 700;">PHP {{ number_format($tx->total_price, 2) }}</td>
+                                <td style="padding: 16px;">{{ $tx->vehicle->name ?? 'Deleted Vehicle' }}</td>
+                                <td style="padding: 16px;">{{ $tx->start_at ? $tx->start_at->format('M d, Y') : 'N/A' }}</td>
+                               <td style="padding: 16px; text-align: right; font-weight: 700;">PHP {{ number_format($tx->total_price, 2) }}</td>
                             </tr>
                         @empty
                             <tr>

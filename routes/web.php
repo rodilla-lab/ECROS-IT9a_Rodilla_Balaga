@@ -66,8 +66,9 @@ Route::middleware(['auth', 'role:admin'])->group(function (): void {
     Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin/live-map', [App\Http\Controllers\Admin\LiveMapController::class, 'index'])->name('admin.live-map');
     Route::get('/admin/earnings', [App\Http\Controllers\Admin\EarningsReportController::class, 'index'])->name('admin.earnings');
+    Route::get('/admin/earnings/csv', [App\Http\Controllers\Admin\EarningsReportController::class, 'downloadCsv'])->name('admin.earnings.csv');
     Route::get('/admin/customers', [App\Http\Controllers\Admin\CustomerManagementController::class, 'index'])->name('admin.customers');
-    
+    Route::post('/admin/customers/invite', [App\Http\Controllers\Admin\CustomerManagementController::class, 'invite'])->name('admin.customers.invite');
     // Vehicle & System Management
     Route::get('/admin/vehicles/create', [App\Http\Controllers\Admin\VehicleController::class, 'create'])->name('admin.vehicles.create');
     Route::post('/admin/vehicles', [App\Http\Controllers\Admin\VehicleController::class, 'store'])->name('admin.vehicles.store');

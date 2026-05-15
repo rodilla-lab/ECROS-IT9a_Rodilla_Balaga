@@ -22,9 +22,9 @@ class ChargingStationController extends Controller
     {
         return view('admin.charging-stations.create');
     }
-public function store(Request $request)
+
+    public function store(Request $request)
     {
-        // 1. Validate the inputs coming from your UI form
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'location' => 'required|string',
@@ -32,32 +32,25 @@ public function store(Request $request)
             'connector_type' => 'required|string',
             'total_ports' => 'required|integer|min:1',
             'price_per_kwh' => 'required|numeric|min:0',
-            'status' => 'required|in:online,offline',
+            'status' => 'required|in:online,offline,busy',
         ]);
 
-        // 2. Map the ports
+        // Automatically set available ports to equal total ports on creation
         $validated['available_ports'] = $validated['total_ports'];
-        $validated['live_availability'] = $validated['total_ports'];
+        
+        // Satisfy the DB requirement for distance
+        $validated['distance_from_hub_km'] = 5.0; 
+        
+        // Optional location defaults (Tagum City)
+        $validated['latitude'] = 7.4478; 
+        $validated['longitude'] = 125.8080; 
 
-        // 3. BULLETPROOF DEFAULTS: Satisfy all remaining NOT NULL database constraints
-        $validated['distance_from_hub_km'] = 5.0; // Default 5km
-        $validated['power_kw'] = 50; // Default 50kW 
-        $validated['operational_status'] = 'active';
-        $validated['confidence_score'] = 100;
-        $validated['is_partner_hub'] = false;
-        $validated['latitude'] = 7.4478; // Default Tagum City latitude
-        $validated['longitude'] = 125.8080; // Default Tagum City longitude
-
-        // 4. Save to database safely
         ChargingStation::create($validated);
 
         return redirect()->route('admin.charging-stations')
             ->with('success', 'New charging station added to the network.');
     }
 
-    // ==========================================
-    // THIS IS THE METHOD THAT WAS MISSING!
-    // ==========================================
     public function edit(ChargingStation $station)
     {
         return view('admin.charging-stations.edit', compact('station'));
@@ -72,7 +65,7 @@ public function store(Request $request)
             'connector_type' => 'required|string',
             'total_ports' => 'required|integer|min:1',
             'price_per_kwh' => 'required|numeric|min:0',
-            'status' => 'required|in:online,offline',
+            'status' => 'required|in:online,offline,busy',
         ]);
 
         $station->update($validated);
