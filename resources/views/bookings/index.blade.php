@@ -65,18 +65,18 @@
                         </div>
                         <div>
                             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
-                                <strong style="font-size: 1.1rem;">{{ $booking->reference }}</strong>
-                                <span class="status-pill {{ 'status-'.$booking->status }}">{{ $booking->status }}</span>
+                                <strong style="font-size: 1.1rem;">{{ $booking->reference ?? '#TRIP-'.substr($booking->id, 0, 5) }}</strong>
+                                <span class="status-pill {{ 'status-'.$booking->status }}">{{ ucfirst($booking->status) }}</span>
                             </div>
                             <p style="color: var(--muted); margin: 0;">
-                                {{ $viewer->isAdmin() ? 'Reserved by '.$booking->user->name : $booking->vehicle->name }} 
-                                &middot; {{ $booking->start_at->format('M d, Y') }}
+                                {{ $viewer->isAdmin() ? 'Reserved by '.($booking->user->name ?? 'Deleted User') : ($booking->vehicle->name ?? 'Deleted Vehicle') }} 
+                                &middot; {{ $booking->start_at ? $booking->start_at->format('M d, Y') : 'N/A' }}
                             </p>
                         </div>
                     </div>
                     
                     <div style="text-align: right;">
-                        <strong style="display: block; font-size: 1.25rem; margin-bottom: 4px;">₱{{ number_format($booking->total_cost, 0) }}</strong>
+                        <strong style="display: block; font-size: 1.25rem; margin-bottom: 4px;">₱{{ number_format($booking->total_price, 0) }}</strong>
                         <span style="color: var(--muted); font-size: 0.88rem;">{{ $booking->estimated_distance_km }} km journey</span>
                     </div>
                 </article>

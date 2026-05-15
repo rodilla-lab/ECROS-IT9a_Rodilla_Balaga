@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\ChargingSession;
-use App\Models\ChargingStation;
 use App\Models\Vehicle;
 use App\Services\BookingEstimator;
 use App\Services\ChargingIntelligenceService;
@@ -24,30 +22,36 @@ class BookingController extends Controller
     ) {
     }
 
+    /**
+     * Display a listing of the bookings.
+     */
     public function index(Request $request): View
     {
         $user = $request->user();
 
         $bookings = Booking::query()
             ->with(['user', 'vehicle'])
-            ->when($user->isCustomer(), fn ($query) => $query->whereBelongsTo($user))
+            ->when($user->isCustomer(), fn ($query) => $query->where('user_id', $user->id))
             ->latest('start_at')
             ->get();
 
         $summary = [
-            'total' => $bookings->count(),
+            'total'     => $bookings->count(),
             'confirmed' => $bookings->where('status', 'confirmed')->count(),
-            'active' => $bookings->where('status', 'active')->count(),
-            'value' => $bookings->sum('total_cost'),
+            'active'    => $bookings->where('status', 'active')->count(),
+            'value'     => $bookings->sum('total_cost'),
         ];
 
         return view('bookings.index', [
             'bookings' => $bookings,
-            'summary' => $summary,
-            'viewer' => $user,
+            'summary'  => $summary,
+            'viewer'   => $user,
         ]);
     }
 
+    /**
+     * Show the form for creating a new booking.
+     */
     public function create(Request $request): View
     {
         $vehicles = Vehicle::query()
@@ -55,6 +59,7 @@ class BookingController extends Controller
             ->where('status', 'available')
             ->orderByDesc('battery_soc')
             ->get();
+
         $this->telematics->attachSummaries($vehicles);
 
         $selectedVehicleId = (int) ($request->session()->getOldInput('vehicle_id') ?? $request->integer('vehicle'));
@@ -78,113 +83,85 @@ class BookingController extends Controller
             $distance = (int) ($request->session()->getOldInput('estimated_distance_km') ?? 80);
 
             $previewQuote = $this->estimator->estimate($selectedVehicle, $startAt, $endAt, $distance);
+            
+            // Map logic: Rankings filtered for Tagum City area
             $recommendedStations = $this->chargingIntelligence->rankForVehicle($selectedVehicle);
         }
 
         return view('bookings.create', [
-            'vehicles' => $vehicles,
-            'selectedVehicle' => $selectedVehicle,
-            'customer' => $request->user(),
-            'previewQuote' => $previewQuote,
+            'vehicles'            => $vehicles,
+            'selectedVehicle'     => $selectedVehicle,
+            'customer'            => $request->user(),
+            'previewQuote'        => $previewQuote,
             'recommendedStations' => $recommendedStations,
         ]);
     }
 
+    /**
+     * Store a newly created booking in storage.
+     */
     public function store(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
-        $data = $request->validate([
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
-            'pickup_location' => ['required', 'string', 'max:255'],
-            'dropoff_location' => ['required', 'string', 'max:255'],
-            'start_at' => ['required', 'date', 'after:now'],
-            'end_at' => ['required', 'date', 'after:start_at'],
-            'estimated_distance_km' => ['required', 'integer', 'min:10', 'max:1000'],
-            'notes' => ['nullable', 'string', 'max:1000'],
+        $validated = $request->validate([
+            'vehicle_id'            => 'required|exists:vehicles,id',
+            'pickup_location'       => 'required|string|max:255',
+            'dropoff_location'      => 'required|string|max:255',
+            'start_at'              => 'required|date|after_or_equal:today',
+            'end_at'                => 'required|date|after:start_at',
+            'estimated_distance_km' => 'required|numeric|min:10',
+            'notes'                 => 'nullable|string',
         ]);
 
-        $vehicle = Vehicle::query()->where('status', 'available')->findOrFail($data['vehicle_id']);
+        return DB::transaction(function () use ($validated) {
+            $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
+            
+            $start = Carbon::parse($validated['start_at']);
+            $end = Carbon::parse($validated['end_at']);
+            $days = max(1, $start->diffInDays($end));
 
-        $startAt = Carbon::parse($data['start_at']);
-        $endAt = Carbon::parse($data['end_at']);
-        $quote = $this->estimator->estimate($vehicle, $startAt, $endAt, (int) $data['estimated_distance_km']);
+            // EV Cost Calculations
+            $base_cost     = $days * ($vehicle->daily_rate ?? 2500);
+            $distance_cost = $validated['estimated_distance_km'] * 5.50; 
+            $energy_cost   = ($validated['estimated_distance_km'] / 6) * 12.00; 
+            $battery_wear  = $validated['estimated_distance_km'] * 1.25; 
+            
+            $total_cost = $base_cost + $distance_cost + $energy_cost + $battery_wear;
 
-        if ((int) $data['estimated_distance_km'] > $quote['safe_range_km']) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'estimated_distance_km' => 'This trip exceeds the safe EV range for the selected vehicle. Choose a shorter route or a different car.',
-                ]);
-        }
-
-        if ((bool) $quote['requires_intervention']) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'estimated_distance_km' => 'Projected return charge falls below the 20% safety floor. Shorten the route or plan a compatible charging stop first.',
-                ]);
-        }
-
-        $booking = DB::transaction(function () use ($data, $vehicle, $startAt, $endAt, $quote, $user) {
-            $user->forceFill([
-                'preferred_zone' => $data['pickup_location'],
-            ])->save();
+            // Projected SoC Logic
+            $usage = $validated['estimated_distance_km'] / 3.5;
+            $projected_soc = max(0, ($vehicle->battery_soc ?? 100) - $usage);
 
             $booking = Booking::create([
-                'user_id' => $user->id,
-                'vehicle_id' => $vehicle->id,
-                'status' => 'confirmed',
-                'pickup_location' => $data['pickup_location'],
-                'dropoff_location' => $data['dropoff_location'],
-                'start_at' => $startAt,
-                'end_at' => $endAt,
-                'estimated_distance_km' => $data['estimated_distance_km'],
-                'estimated_energy_kwh' => $quote['estimated_energy_kwh'],
-                'projected_return_soc' => $quote['projected_return_soc'],
-                'base_cost' => $quote['base_cost'],
-                'distance_cost' => $quote['distance_cost'],
-                'energy_cost' => $quote['energy_cost'],
-                'battery_wear_cost' => $quote['battery_wear_cost'],
-                'total_cost' => $quote['total_cost'],
-                'license_verified' => $user->license_verified,
-                'notes' => $data['notes'] ?? null,
+                'user_id'               => auth()->id(),
+                'vehicle_id'            => $vehicle->id,
+                'status'                => 'confirmed',
+                'pickup_location'       => $validated['pickup_location'],
+                'dropoff_location'      => $validated['dropoff_location'],
+                'start_at'              => $start,
+                'end_at'                => $end,
+                'estimated_distance_km' => $validated['estimated_distance_km'],
+                'estimated_energy_kwh'  => $validated['estimated_distance_km'] / 6,
+                'projected_return_soc'  => $projected_soc,
+                'base_cost'             => $base_cost,
+                'distance_cost'         => $distance_cost,
+                'energy_cost'           => $energy_cost,
+                'battery_wear_cost'     => $battery_wear,
+                'total_cost'            => $total_cost,
+                'license_verified'      => auth()->user()->license_verified ?? false,
+                'notes'                 => $validated['notes'],
             ]);
 
+            // Update vehicle status
             $vehicle->update(['status' => 'reserved']);
 
-            if ((bool) $quote['needs_charging_fallback']) {
-                $station = ChargingStation::query()
-                    ->where('connector_type', $vehicle->connector_type)
-                    ->where('available_ports', '>', 0)
-                    ->orderBy('price_per_kwh')
-                    ->orderBy('distance_from_hub_km')
-                    ->first();
-
-                if ($station) {
-                    $energyNeeded = round((float) $vehicle->battery_capacity_kwh * ((90 - $quote['projected_return_soc']) / 100), 1);
-
-                    ChargingSession::create([
-                        'vehicle_id' => $vehicle->id,
-                        'charging_station_id' => $station->id,
-                        'status' => 'scheduled',
-                        'expected_completion_at' => $endAt->copy()->addHours(3),
-                        'current_soc' => $quote['projected_return_soc'],
-                        'target_soc' => 90,
-                        'energy_kwh' => $energyNeeded,
-                        'estimated_cost' => round((float) $station->price_per_kwh * $energyNeeded, 2),
-                    ]);
-                }
-            }
-
-            return $booking;
+            return redirect()->route('bookings.index')
+                ->with('success', 'Booking ' . $booking->reference . ' confirmed!');
         });
-
-        return redirect()
-            ->route('bookings.index')
-            ->with('status', "Booking {$booking->reference} confirmed. Trip confidence, charging fallback, and EV pricing guidance were updated.");
     }
 
+    /**
+     * Helper to parse date strings safely.
+     */
     private function parseBookingTime(mixed $value, Carbon $fallback): Carbon
     {
         if (! is_string($value) || trim($value) === '') {

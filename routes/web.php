@@ -19,10 +19,20 @@ use App\Http\Controllers\Admin\SearchController;
 // PUBLIC ROUTES
 // ==========================================
 Route::get('/search', [SearchController::class, 'index'])->name('global.search');
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/', function () {
+    // If the user is already logged in, send them to their specific dashboard
+    if (auth()->check()) {
+        return auth()->user()->isAdmin() 
+            ? redirect()->route('admin.dashboard') 
+            : redirect()->route('dashboard');
+    }
+    
+    // If they are not logged in, force them to the login page
+    return redirect()->route('login');
+})->name('home');
 Route::get('/fleet', [FleetController::class, 'index'])->name('fleet.index');
 Route::get('/fleet/{vehicle}', [FleetController::class, 'show'])->name('fleet.show');
-
+Route::post('/bookings/calculate-quote', [BookingController::class, 'calculateQuote'])->name('bookings.quote');
 // ==========================================
 // GUEST ROUTES (Authentication)
 // ==========================================
@@ -44,6 +54,7 @@ Route::middleware('guest')->group(function (): void {
 // AUTHENTICATED USER ROUTES
 // ==========================================
 Route::middleware('auth')->group(function (): void {
+    Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile');
@@ -69,6 +80,9 @@ Route::middleware(['auth', 'role:admin'])->group(function (): void {
     Route::get('/admin/earnings/csv', [App\Http\Controllers\Admin\EarningsReportController::class, 'downloadCsv'])->name('admin.earnings.csv');
     Route::get('/admin/customers', [App\Http\Controllers\Admin\CustomerManagementController::class, 'index'])->name('admin.customers');
     Route::post('/admin/customers/invite', [App\Http\Controllers\Admin\CustomerManagementController::class, 'invite'])->name('admin.customers.invite');
+    Route::post('/admin/customers/{customer}/toggle-ban', [App\Http\Controllers\Admin\CustomerManagementController::class, 'toggleBan'])->name('admin.customers.toggle-ban');
+    Route::delete('/admin/customers/{customer}', [App\Http\Controllers\Admin\CustomerManagementController::class, 'destroy'])->name('admin.customers.destroy');
+    
     // Vehicle & System Management
     Route::get('/admin/vehicles/create', [App\Http\Controllers\Admin\VehicleController::class, 'create'])->name('admin.vehicles.create');
     Route::post('/admin/vehicles', [App\Http\Controllers\Admin\VehicleController::class, 'store'])->name('admin.vehicles.store');

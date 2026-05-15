@@ -60,11 +60,12 @@
                 </div>
                 <div id="customer-nearby-map" style="height: 440px; background: #f0fdf4; position: relative; z-index: 1;"></div>
 
-                <script>
+               <script>
                     document.addEventListener('DOMContentLoaded', function() {
+                        // 1. Center map on Tagum City
                         const map = L.map('customer-nearby-map', {
-                            center: [7.0731, 125.6111],
-                            zoom: 13,
+                            center: [7.4478, 125.8080], 
+                            zoom: 14, // Zoomed in a bit closer for city scale
                             zoomControl: false
                         });
 
@@ -90,8 +91,9 @@
                                 iconAnchor: [20, 20]
                             });
 
-                            const lat = 7.0731 + (Math.random() - 0.5) * 0.04;
-                            const lng = 125.6111 + (Math.random() - 0.5) * 0.04;
+                            // 2. Spawn markers randomly around Tagum City coordinates
+                            const lat = 7.4478 + (Math.random() - 0.5) * 0.03;
+                            const lng = 125.8080 + (Math.random() - 0.5) * 0.03;
 
                             L.marker([lat, lng], {icon: customIcon})
                                 .addTo(map)

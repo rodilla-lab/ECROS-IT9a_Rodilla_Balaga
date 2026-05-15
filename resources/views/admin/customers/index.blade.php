@@ -58,7 +58,7 @@
                             <th style="padding: 20px; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; text-align: right;">Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                  <tbody>
                         @forelse ($customers as $customer)
                             <tr style="border-bottom: 1px solid var(--line); transition: var(--transition);" onmouseover="this.style.background='var(--bg-soft)'" onmouseout="this.style.background='transparent'">
                                 <td style="padding: 20px;">
@@ -67,20 +67,40 @@
                                             {{ strtoupper(substr($customer->name, 0, 1)) }}
                                         </div>
                                         <div>
-                                            <div style="font-weight: 600;">{{ $customer->name }}</div>
+                                            <div style="font-weight: 600; text-decoration: {{ $customer->is_banned ? 'line-through' : 'none' }};">{{ $customer->name }}</div>
                                             <div style="font-size: 0.76rem; color: var(--muted);">{{ $customer->email }}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td style="padding: 20px;">
-                                    <span class="badge" style="background: #dcfce7; color: #166534; border: none;">Active</span>
+                                    @if($customer->is_banned)
+                                        <span class="badge" style="background: #fee2e2; color: #991b1b; border: none;">Banned</span>
+                                    @else
+                                        <span class="badge" style="background: #dcfce7; color: #166534; border: none;">Active</span>
+                                    @endif
                                 </td>
                                 <td style="padding: 20px; font-weight: 600;">{{ $customer->bookings_count }} Trips</td>
                                 <td style="padding: 20px; color: var(--muted);">{{ $customer->created_at->format('M d, Y') }}</td>
+                                
                                 <td style="padding: 20px; text-align: right;">
-                                    <button class="btn-icon">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-                                    </button>
+                                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                        
+                                        <form action="{{ route('admin.customers.toggle-ban', $customer->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; color: {{ $customer->is_banned ? 'var(--success)' : '#d97706' }}; border: 1px solid currentColor; background: transparent;">
+                                                {{ $customer->is_banned ? 'Restore' : 'Ban' }}
+                                            </button>
+                                        </form>
+
+                                        <form action="{{ route('admin.customers.destroy', $customer->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to completely delete {{ $customer->name }}? This will erase their account permanently.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn" style="padding: 6px 12px; font-size: 0.8rem; color: var(--danger); border: 1px solid var(--danger); background: transparent;">
+                                                Delete
+                                            </button>
+                                        </form>
+                                        
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -95,7 +115,6 @@
                             </tr>
                         @endforelse
                     </tbody>
-                </table>
             </div>
 
             @if($customers->hasPages())

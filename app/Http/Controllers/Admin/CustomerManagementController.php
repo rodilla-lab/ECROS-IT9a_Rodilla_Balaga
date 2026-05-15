@@ -61,4 +61,34 @@ class CustomerManagementController extends Controller
         // 3. Redirect back with a success message
         return redirect()->back()->with('success', "Customer account created for {$user->name}. An invitation has been sent to their email.");
     }
+    // ==========================================
+    // Handle Ban / Unban
+    // ==========================================
+    public function toggleBan(User $customer)
+    {
+        // Prevent admins from accidentally banning themselves or other admins
+        if ($customer->role === 'admin') {
+            return back()->withErrors(['error' => 'You cannot ban an administrator.']);
+        }
+
+        $customer->update(['is_banned' => !$customer->is_banned]);
+        
+        $status = $customer->is_banned ? 'banned from the platform' : 'unbanned and restored';
+        return back()->with('success', "Customer {$customer->name} has been {$status}.");
+    }
+
+    // ==========================================
+    // Handle Permanent Deletion
+    // ==========================================
+    public function destroy(User $customer)
+    {
+        if ($customer->role === 'admin') {
+            return back()->withErrors(['error' => 'You cannot delete an administrator.']);
+        }
+
+        $name = $customer->name;
+        $customer->delete();
+
+        return back()->with('success', "Customer {$name} has been permanently deleted.");
+    }
 }

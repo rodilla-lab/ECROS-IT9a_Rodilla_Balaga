@@ -32,36 +32,47 @@
                 <button class="btn btn-secondary">Edit Photo</button>
             </div>
 
-            <form style="display: grid; gap: 24px;">
+         {{-- Added Success Message --}}
+            @if(session('success'))
+                <div style="background: #dcfce7; color: #166534; padding: 12px 20px; border-radius: 12px; margin-bottom: 24px; font-weight: 600;">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            {{-- The Functional Form --}}
+            <form action="{{ route('profile.update') }}" method="POST" style="display: grid; gap: 24px;">
+                @csrf
+                @method('PATCH')
+                
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                     <label class="modern-field" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 20px;">
                         <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px;">Full Name</span>
-                        <input type="text" value="{{ auth()->user()->name }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
+                        <input type="text" name="name" value="{{ auth()->user()->name }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
                     </label>
                     <label class="modern-field" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 20px;">
                         <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px;">Email Address</span>
-                        <input type="email" value="{{ auth()->user()->email }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
+                        <input type="email" name="email" value="{{ auth()->user()->email }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
                     </label>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                     <label class="modern-field" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 20px;">
                         <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px;">Phone Number</span>
-                        <input type="text" value="{{ auth()->user()->phone ?? '+63 912 345 6789' }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
+                        <input type="text" name="phone" value="{{ auth()->user()->phone }}" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none;">
                     </label>
                     <label class="modern-field" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 20px;">
                         <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px;">Preferred Zone</span>
-                        <select style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none; appearance: none;">
-                            <option>Davao City - Central</option>
-                            <option>Davao City - North</option>
-                            <option>Davao City - South</option>
+                        <select name="preferred_zone" style="width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: 600; color: var(--text); outline: none; appearance: none;">
+                            <option value="Tagum City - Central" {{ auth()->user()->preferred_zone == 'Tagum City - Central' ? 'selected' : '' }}>Tagum City - Central</option>
+                            <option value="Tagum City - North" {{ auth()->user()->preferred_zone == 'Tagum City - North' ? 'selected' : '' }}>Tagum City - North</option>
+                            <option value="Tagum City - South" {{ auth()->user()->preferred_zone == 'Tagum City - South' ? 'selected' : '' }}>Tagum City - South</option>
                         </select>
                     </label>
                 </div>
 
                 <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 12px;">
-                    <button type="button" class="btn btn-secondary">Discard Changes</button>
-                    <button type="button" class="btn btn-primary">Save Profile</button>
+                    <a href="{{ route('profile') }}" class="btn btn-secondary" style="text-decoration: none;">Discard Changes</a>
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
                 </div>
             </form>
         </div>

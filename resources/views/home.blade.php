@@ -12,7 +12,12 @@
             </p>
             <div style="display: flex; gap: 16px;">
                 <a href="{{ route('fleet.index') }}" class="btn btn-primary" style="background: #fff; color: #0f172a;">Explore Fleet</a>
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary" style="border-color: rgba(255,255,255,0.2); color: #fff;">Admin Command</a>
+                
+                @if(auth()->check())
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary" style="border-color: rgba(255,255,255,0.2); color: #fff;">Admin Command</a>
+                @else
+                    <button class="btn btn-secondary auth-trigger" style="border-color: rgba(255,255,255,0.2); color: #fff; background: transparent; cursor: pointer;">Admin Command</button>
+                @endif
             </div>
         </div>
         <div style="position: absolute; right: -50px; bottom: -50px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%); border-radius: 999px;"></div>
@@ -60,7 +65,12 @@
                 </div>
                 <h3>Customer Portal</h3>
                 <p style="margin-bottom: 24px;">A calm, map-first experience designed for finding and booking electric vehicles with ease.</p>
-                <a href="{{ route('dashboard') }}" class="btn btn-secondary" style="width: 100%;">Launch Customer App</a>
+                
+                @if(auth()->check())
+                    <a href="{{ route('dashboard') }}" class="btn btn-secondary" style="width: 100%; justify-content: center;">Launch Customer App</a>
+                @else
+                    <button class="btn btn-secondary auth-trigger" style="width: 100%; justify-content: center; background: transparent; cursor: pointer;">Launch Customer App</button>
+                @endif
             </article>
 
             <article class="feature-card" style="background: #0f172a; border-color: rgba(255,255,255,0.1); color: #fff;">
@@ -69,7 +79,12 @@
                 </div>
                 <h3 style="color: #fff;">Operations Command</h3>
                 <p style="opacity: 0.7; margin-bottom: 24px;">High-density telemetry, charging queue management, and real-time fleet health monitoring.</p>
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-primary" style="width: 100%;">Enter Admin Board</a>
+                
+                @if(auth()->check())
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary" style="width: 100%; justify-content: center;">Enter Admin Board</a>
+                @else
+                    <button class="btn btn-primary auth-trigger" style="width: 100%; justify-content: center; cursor: pointer;">Enter Admin Board</button>
+                @endif
             </article>
         </div>
     </section>
@@ -88,4 +103,40 @@
             @endforeach
         </div>
     </section>
+
+    {{-- SECURE AUTH MODAL --}}
+    @guest
+        <div id="auth-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.6); z-index: 99999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+            <div class="panel" style="width: 100%; max-width: 420px; padding: 40px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); position: relative;">
+                <button type="button" onclick="document.getElementById('auth-modal').style.display='none'" style="position: absolute; top: 16px; right: 16px; background: transparent; border: none; cursor: pointer; color: var(--muted);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                
+                <div style="width: 64px; height: 64px; background: #eff6ff; color: #3b82f6; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 24px;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                </div>
+                
+                <h2 style="font-size: 1.5rem; margin-bottom: 12px;">Authentication Required</h2>
+                <p style="color: var(--muted); margin-bottom: 32px; line-height: 1.5;">You need an account to access the platform dashboards and book vehicles.</p>
+                
+                <div style="display: grid; gap: 16px;">
+                    <a href="{{ route('login') }}" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem;">Log In</a>
+                    <a href="{{ route('register') }}" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem;">Sign Up</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Unobtrusive Javascript ensures the UI doesn't break
+            document.addEventListener("DOMContentLoaded", function() {
+                const triggers = document.querySelectorAll('.auth-trigger');
+                triggers.forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        document.getElementById('auth-modal').style.display = 'flex';
+                    });
+                });
+            });
+        </script>
+    @endguest
 @endsection

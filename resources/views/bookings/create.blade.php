@@ -266,3 +266,33 @@
         </div>
     </section>
 @endsection
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.form-grid');
+    const vehicleSelect = document.querySelector('select[name="vehicle_id"]');
+    const distanceInput = document.querySelector('input[name="estimated_distance_km"]');
+    
+    const updateSidebar = async () => {
+        const formData = new FormData(form);
+        
+        try {
+            const response = await fetch("{{ route('bookings.quote') }}", {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                body: formData
+            });
+            const data = await response.json();
+
+            // Update UI Elements
+            document.querySelector('.stat-card-modern strong').innerText = `PHP ${data.total_price}`;
+            document.querySelector('.battery-meter-fill').style.width = `${data.projected_return_soc}%`;
+            // Add more selectors here to update range, battery alerts, etc.
+        } catch (error) {
+            console.error("Pricing update failed", error);
+        }
+    };
+
+    vehicleSelect.addEventListener('change', updateSidebar);
+    distanceInput.addEventListener('input', updateSidebar);
+});
+</script>

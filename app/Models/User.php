@@ -25,6 +25,7 @@ class User extends Authenticatable implements CanResetPasswordContract
         'password',
         'role',
         'phone',
+        'is_banned',
         'preferred_zone',
         'license_verified',
     ];
@@ -47,6 +48,7 @@ class User extends Authenticatable implements CanResetPasswordContract
         return [
             'email_verified_at' => 'datetime',
             'license_verified' => 'boolean',
+            'is_banned' => 'boolean',
             'password' => 'hashed',
         ];
     }
