@@ -24,7 +24,7 @@
                 </div>
                 <h3 style="margin-bottom: 12px;">Booking & Fleet</h3>
                 <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">Learn how to book a car, extend your trip, or cancel a reservation.</p>
-                <a href="#" class="text-link" style="margin-top: 20px; display: inline-block;">12 Articles &rarr;</a>
+               
             </article>
 
             <article class="panel" style="padding: 32px; transition: transform 0.2s ease; cursor: pointer;">
@@ -33,7 +33,7 @@
                 </div>
                 <h3 style="margin-bottom: 12px;">Charging & Battery</h3>
                 <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">Guide to using charging stations, finding ports, and battery management.</p>
-                <a href="#" class="text-link" style="margin-top: 20px; display: inline-block;">8 Articles &rarr;</a>
+               
             </article>
 
             <article class="panel" style="padding: 32px; transition: transform 0.2s ease; cursor: pointer;">
@@ -42,7 +42,7 @@
                 </div>
                 <h3 style="margin-bottom: 12px;">Payments & Refunds</h3>
                 <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">Information about rates, billing, deposit returns, and payment issues.</p>
-                <a href="#" class="text-link" style="margin-top: 20px; display: inline-block;">6 Articles &rarr;</a>
+                
             </article>
         </div>
 
