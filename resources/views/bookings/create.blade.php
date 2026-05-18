@@ -33,6 +33,18 @@
                     <p>Seed the database again or free up an EV from the admin side.</p>
                 </div>
             @else
+                {{-- ERROR DISPLAY BLOCK --}}
+                @if($errors->any())
+                    <div style="background: #fee2e2; color: #991b1b; padding: 16px 24px; border-radius: 16px; margin-bottom: 24px; border: 1px solid #fecaca;">
+                        <strong style="display: block; margin-bottom: 8px;">Could not confirm reservation:</strong>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem;">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('bookings.store') }}" class="form-grid" style="gap: 24px;">
                     @csrf
 
@@ -312,4 +324,4 @@
             }
         });
     });
-    </script>
+</script>
