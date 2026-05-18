@@ -10,10 +10,6 @@
             <div style="position: relative; z-index: 1;">
                 <h1 style="font-size: 3rem; margin-bottom: 16px;">How can we help?</h1>
                 <p style="font-size: 1.25rem; opacity: 0.9; margin-bottom: 32px;">Search our knowledge base or browse categories below.</p>
-                <div style="max-width: 600px; margin: 0 auto; position: relative;">
-                    <input type="text" id="faqSearch" onkeyup="filterFAQs()" placeholder="Search for articles (e.g. how to charge, payment methods...)" style="width: 100%; padding: 20px 60px; border-radius: 20px; border: none; font-size: 1.1rem; box-shadow: 0 20px 40px rgba(0,0,0,0.2); outline: none; color: var(--text);">
-                    <svg style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: var(--muted);" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </div>
             </div>
         </div>
 

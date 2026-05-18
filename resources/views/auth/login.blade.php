@@ -8,6 +8,7 @@
         <p>Please enter your details to continue.</p>
     </div>
 
+    
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
